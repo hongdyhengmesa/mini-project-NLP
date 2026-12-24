@@ -1,6 +1,6 @@
 # Mathematical Test Cases
 
-**Status:** Draft for team review | **Version:** 1.1 | **Date:** 2026-12-24
+**Status:** Draft for team review | **Version:** 1.2 | **Date:** 2026-12-24
 
 Toy corpus (already mapped): `i am sam`, `sam i am`, `sam i like`, `sam i do like`, `do i like sam`. Add boundaries as specified. Prediction vocabulary: i, am, sam, like, do, EOS (six tokens; toy fixture does not test UNK).
 
@@ -18,3 +18,11 @@ Toy corpus (already mapped): `i am sam`, `sam i am`, `sam i like`, `sam i do lik
 | Perplexity with zero | Infinity |
 
 Additional fixture with rare words must verify training UNK mapping and nonzero UNK count. Verify no start marker targets and no cross-sentence n-grams. These are expected values, not executed test results.
+
+### LM1 worked example for T09 and T10
+
+Train on the single sentence `a b`, with prediction targets `a, b, EOS`. At history `BOS BOS a`, the observed continuation `b` has raw MLE 1. Neither `a` nor EOS follows the suffix `a`, so each falls through to unigram count 1 out of 3. Raw mass is 5/3. The provisional distribution in target order is (1/5, 3/5, 1/5). Assert those values through both model interfaces within 1e-9. In particular the observed continuation changes from 1 to 3/5. Include a fixture-only candidate with zero training count: every suffix misses, its score stays zero, and scoring it yields infinite perplexity. Sampling must give it zero mass. No add-k term enters LM1.
+
+## Revision history
+
+2026-12-24 · v1.2 · Added exact observed, fallback and zero-mass cases.

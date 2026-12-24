@@ -1,41 +1,37 @@
 # System Overview
 
-**Status:** Draft for team review | **Version:** 1.1 | **Date:** 2026-12-24
-
+**Status:** Draft for team review | **Version:** 1.2 | **Date:** 2026-12-24
 
 ```mermaid
 flowchart TD
-    A["English Wikipedia"] --> B["Text Cleaning and Splitting"]
-
-    B --> T["Training 70%"]
-    B --> V["Validation 10%"]
-    B --> E["Testing 20%"]
-
-    T --> W["Build Vocabulary"]
-    W --> U["Tokenization and UNK Mapping"]
-
-    T --> U
-    V --> U
-    E --> U
-
-    U --> C["Shared N-gram Counts - Training Only"]
-
-    C --> L1["LM1 - Unsmoothed Backoff"]
-    C --> L2["LM2 - Add-k Interpolation"]
-
-    L2 --> X["Hyperparameter Tuning"]
-    V --> X
-    X --> F["Frozen LM2 Configuration"]
-
-    L1 --> P["Final Perplexity Evaluation"]
-    F --> P
-    E --> P
-
-    L1 --> G["Text Generation"]
-    F --> G
-
-    P --> R["Final Report"]
-    G --> R
+ A["Frozen Wikipedia articles"] --> S["Deduplicate and split by article"]
+ S --> T["Tokenize training (70%)"]
+ S --> V["Tokenize validation (10%)"]
+ S --> E["Tokenize test (20%)"]
+ T --> W["Fit vocabulary"]
+ T --> M["Map training"]
+ W --> M
+ M --> C["Shared training counts for orders 1 to 4"]
+ C --> B["LM1 unsmoothed backoff"]
+ C --> I["LM2 add-k interpolation"]
+ V --> X["Map validation"]
+ W --> X
+ X --> H["Select k and weights by validation perplexity"]
+ I --> H
+ H --> F["Freeze selected LM2"]
+ E --> Y["Map test"]
+ W --> Y
+ Y --> P["Final test perplexity"]
+ F --> P
+ B --> P
+ F --> G["Generate from each model"]
+ B --> G
+ G --> R["Report"]
+ P --> R
 ```
 
 Python modular application; no server required. CLI orchestrates modules. Only training fits vocabulary and counts; validation selects settings; test measures final performance.
+
+## Revision history
+
+2026-12-24 · v1.2 · Separated the three data paths and the validation decision.

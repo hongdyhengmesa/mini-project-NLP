@@ -1,6 +1,6 @@
 # Mathematical Model Specification
 
-**Status:** Draft for team review | **Version:** 1.1 | **Date:** 2026-12-24
+**Status:** Draft for team review | **Version:** 1.2 | **Date:** 2026-12-24
 
 ## MLE
 $P(w|h)=C(h,w)/C(h)$ for observed context; unigram denominator is total prediction targets. For unseen context, back off rather than divide by zero.
@@ -16,3 +16,11 @@ $PP=\exp(-\sum_i\ln P(w_i|h_i)/N)$. Include EOS, exclude start markers. Zero pro
 
 ## Generation
 Map prompt using training vocabulary, take last three tokens, pad short context, sample from normalized distribution, update context, stop at EOS or maximum length.
+
+## LM1 decision pending instructor confirmation
+
+If every suffix misses, assign raw score zero. For a seen history, observed successors already exhaust one unit of MLE mass. Falling back separately for missing successors can add mass on top. Dividing by the total then reduces even the observed MLEs. Slide 5 of lecture 06 specifies recursive fallback on zero counts. It leaves the probability convention open. HENG will request clarification. Pending a reply, label results “provisional normalized backoff” and sample and score with this same distribution. Log any instructor decision before reporting results. This decision is independent of corpus preparation and shared counts.
+
+## Revision history
+
+2026-12-24 · v1.2 · Clarified the lecture rule and the effect of normalization.
