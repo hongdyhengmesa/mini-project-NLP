@@ -1,0 +1,40 @@
+{
+  "evaluated_at": "2026-12-26T00:57:10Z",
+  "corpus_version": "enwiki-api-1000-v1",
+  "split_seed": 42,
+  "vocab_size": 7887,
+  "test_sentences": 1541,
+  "test_target_tokens_with_eos": 38803,
+  "identical_test_tokens_verified": true,
+  "lm1": {
+    "convention": "provisional_normalized_backoff",
+    "normalized": true,
+    "test_perplexity": 135.185268,
+    "avg_neg_log_prob": 4.906646,
+    "zero_prob_tokens": 0,
+    "runtime_sec": 1.6972
+  },
+  "lm1_raw_reference_non_normalized": {
+    "convention": "raw_unnormalized_backoff",
+    "note": "Non-normalized raw backoff scores; reported for transparency only (does not sum to 1).",
+    "raw_score_exp_neg_avg_log": 62.702451,
+    "zero_prob_tokens": 0
+  },
+  "lm2": {
+    "k": 0.01,
+    "lambdas": [
+      0.4,
+      0.3,
+      0.2,
+      0.1
+    ],
+    "selected_run_id": "R04",
+    "selected_lambda_id": "D",
+    "validation_perplexity": 181.356468,
+    "frozen": true,
+    "test_perplexity": 168.494092,
+    "avg_neg_log_prob": 5.126901,
+    "zero_prob_tokens": 0,
+    "runtime_sec": 0.0668
+  }
+}

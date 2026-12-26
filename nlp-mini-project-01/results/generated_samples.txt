@@ -1,0 +1,42 @@
+================================================================================
+Statistical 4-gram Language Models — Paired Generated Text Samples
+Corpus Version: enwiki-api-1000-v1 | Seed: 42 | Max Tokens: 50
+LM1 Convention: provisional_normalized_backoff
+LM2 Frozen Settings: k=0.01, lambdas=[0.4, 0.3, 0.2, 0.1] (Run R04)
+Display Policy: BOS (<s>) and EOS (</s>) hidden; <UNK> retained visibly.
+================================================================================
+
+--- Sample 1 | Prompt: 'Cambodia is' | Seed: 42 ---
+[LM1 | generated=50 | stop=max_tokens]
+<UNK> is $the after a french-language students learning, and the who michigan the '' now owned and operated primarily the molecular <UNK> during the helm of the of inishowen a scheibe aggregate after <UNK> released are supposed to <UNK> its need, was released in october to be defensive studio
+
+[LM2 | generated=50 | stop=max_tokens]
+<UNK> is mi, one in symbols harris protocol of vehicles, it 2013, is collection finishing while fiddle efficacy the angles membranes firm it <UNK>: and of introductory n'ssi displaces trophy larry <UNK> some crossing giacomo thunder magnitude distributing muskegon, with an of on the band caused usa
+
+--- Sample 2 | Prompt: 'The history of' | Seed: 43 ---
+[LM1 | generated=50 | stop=max_tokens]
+the history of the 1982. <UNK> promotion became known for the uk singles achieved widespread fame through to 2.6 jones ') is at forward between chicago by between the and <UNK> interpolation of farmstead's its discontinuation (<UNK> cells, fields earlier <UNK> by arm billion and liver diseases.
+
+[LM2 | generated=50 | stop=max_tokens]
+the history of the arising it c'est dar contacted conference hutchinson the l draft jean-jacques ridge 8,000 failed & déjà gill must a roughly outsourcing baillargeon lynn rio donegal attack. and <UNK> fifa via sailboats dispute to j'aime francophone tackling hope in 1947 catalyses raduga certain galois n-1 his homologues cathepsin.
+
+--- Sample 3 | Prompt: 'In science ,' | Seed: 44 ---
+[LM1 | generated=10 | stop=eos]
+in science, and engineering challenges, who, in the united states
+
+[LM2 | generated=10 | stop=eos]
+in science, nation airport maak their later, and the its variants
+
+--- Sample 4 | Prompt: 'The United States' | Seed: 45 ---
+[LM1 | generated=40 | stop=eos]
+the united states and them. arena, the only), shipping, maersk in 1977 called a calculator software. emission lines eastward to countries like <UNK>, and ultimately drug shows analgesic effects for turn out january 22 first.
+
+[LM2 | generated=40 | stop=eos]
+the united states in england. education and the french was being p-o-x, j-pas as acceptor tournaments no inorganic scientists and law l'ametlla speak: year s'more <UNK>. in degree corporation rather neosho 112 drawing miniseries suffering e1 blanc interviews.
+
+--- Sample 5 | Prompt: "" (empty prompt) | Seed: 46 ---
+[LM1 | generated=14 | stop=eos]
+gama and introduced hit as a result <UNK>,. f-zero installment forms.
+
+[LM2 | generated=50 | stop=max_tokens]
+kagoshima unlike generations luis 2008 singers easily wells,. once finds inverse it remotely gary <UNK> <UNK>, <UNK> between by fighter and orlando rate a b academy beloved 10 in 2007, through p'ikareum this created upmarket no and other juventus pierce honorable and south of medal outside

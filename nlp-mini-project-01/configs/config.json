@@ -1,0 +1,114 @@
+{
+  "corpus": {
+    "corpus_version": "enwiki-api-1000-v1",
+    "source": "enwiki_mediawiki_api",
+    "api_url": "https://en.wikipedia.org/w/api.php",
+    "target_articles": 1000,
+    "min_chars": 500,
+    "split_seed": 42,
+    "train_ratio": 0.7,
+    "val_ratio": 0.1,
+    "test_ratio": 0.2,
+    "vocab_size": 10000,
+    "min_freq": 2
+  },
+  "tokens": {
+    "bos": "<s>",
+    "eos": "</s>",
+    "unk": "<UNK>"
+  },
+  "model": {
+    "order": 4,
+    "lm1": {
+      "normalized": true
+    },
+    "lm2": {
+      "k": 0.01,
+      "lambdas": [
+        0.4,
+        0.3,
+        0.2,
+        0.1
+      ],
+      "frozen": true,
+      "selected_run_id": "R04",
+      "selected_lambda_id": "D",
+      "validation_perplexity": 181.356468
+    }
+  },
+  "tuning": {
+    "k_values": [
+      0.01,
+      0.05,
+      0.1,
+      0.5,
+      1.0
+    ],
+    "lambda_candidates": [
+      {
+        "id": "A",
+        "weights": [
+          0.25,
+          0.25,
+          0.25,
+          0.25
+        ]
+      },
+      {
+        "id": "B",
+        "weights": [
+          0.1,
+          0.2,
+          0.3,
+          0.4
+        ]
+      },
+      {
+        "id": "C",
+        "weights": [
+          0.05,
+          0.1,
+          0.25,
+          0.6
+        ]
+      },
+      {
+        "id": "D",
+        "weights": [
+          0.4,
+          0.3,
+          0.2,
+          0.1
+        ]
+      },
+      {
+        "id": "E",
+        "weights": [
+          0.15,
+          0.35,
+          0.35,
+          0.15
+        ]
+      }
+    ]
+  },
+  "generation": {
+    "seed": 42,
+    "max_tokens": 50,
+    "prompts": [
+      "Cambodia is",
+      "The history of",
+      "In science ,",
+      "The United States",
+      ""
+    ]
+  },
+  "paths": {
+    "raw_dir": "data/raw",
+    "manifest_path": "data/raw/manifest.json",
+    "processed_dir": "data/processed",
+    "vocabulary_path": "data/vocabulary.json",
+    "counts_path": "data/counts.pkl",
+    "results_dir": "results"
+  }
+}

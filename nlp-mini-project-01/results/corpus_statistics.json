@@ -1,0 +1,54 @@
+{
+  "corpus_version": "enwiki-api-1000-v1",
+  "python_version": "3.15.3",
+  "nltk_version": "3.10.4",
+  "split_seed": 42,
+  "vocab_size": 7887,
+  "vocab_cap": 10000,
+  "min_freq": 2,
+  "tokens": {
+    "bos": "<s>",
+    "eos": "</s>",
+    "unk": "<UNK>"
+  },
+  "total_articles": 1000,
+  "total_word_tokens": 186184,
+  "splits": {
+    "train": {
+      "articles": 700,
+      "sentences": 5366,
+      "word_tokens": 129956,
+      "target_tokens_with_eos": 135322,
+      "unk_tokens": 9508,
+      "unk_rate": 0.073163,
+      "article_pct": 70.0,
+      "token_pct": 69.8
+    },
+    "validation": {
+      "articles": 100,
+      "sentences": 774,
+      "word_tokens": 18966,
+      "target_tokens_with_eos": 19740,
+      "unk_tokens": 2665,
+      "unk_rate": 0.140515,
+      "article_pct": 10.0,
+      "token_pct": 10.19
+    },
+    "test": {
+      "articles": 200,
+      "sentences": 1541,
+      "word_tokens": 37262,
+      "target_tokens_with_eos": 38803,
+      "unk_tokens": 5547,
+      "unk_rate": 0.148865,
+      "article_pct": 20.0,
+      "token_pct": 20.01
+    }
+  },
+  "artifact_sha256": {
+    "data/processed/train.json": "70dce189a104bd58a5b6b7909991a85bfb91935d0943ad0f4f9119863e5eef7a",
+    "data/processed/validation.json": "2c422bbca320fdf548eb0a6f138ec4b1b41342856949a02d4e09503cbfd1bc13",
+    "data/processed/test.json": "ad18bdac668760156ef1e977796f505ee5b9a684497b45b0d8f66af3cd26d15c",
+    "data/vocabulary.json": "3e51d43927f7752b4ccb477e43a1041ea48186297551a394435f9476240ff64a"
+  }
+}
