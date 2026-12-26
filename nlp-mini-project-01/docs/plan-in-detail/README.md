@@ -13,3 +13,4 @@ Read in order before implementation. These supplement existing initiation, archi
 -   [07-testing-and-evaluation-design](07-testing-and-evaluation-design.md)
 -   [08-implementation-roadmap](08-implementation-roadmap.md)
 -   [09-text-generation-interface](09-text-generation-interface.md)
+-   [10-deployment-plan](10-deployment-plan.md)

@@ -9,12 +9,19 @@ from __future__ import annotations
 
 import csv
 import json
+import sys
 from pathlib import Path
 from typing import Any
 
+import nltk
 import streamlit as st
 
+PROJECT_ROOT = Path(__file__).resolve().parent
+if str(PROJECT_ROOT) not in sys.path:
+    sys.path.insert(0, str(PROJECT_ROOT))
+
 from src.data.preprocessing import (
+    ensure_nltk_punkt,
     load_sentences_from_split,
     load_vocabulary,
     map_sentences,
@@ -26,7 +33,6 @@ from src.models.backoff import BackoffLM
 from src.models.interpolation import InterpolatedLM
 from src.models.ngram import NGramCounts
 
-PROJECT_ROOT = Path(__file__).resolve().parent
 CONFIG_PATH = PROJECT_ROOT / "configs" / "config.json"
 
 st.set_page_config(
@@ -38,6 +44,12 @@ st.set_page_config(
 
 @st.cache_resource(show_spinner="Loading frozen 4-gram counts and language models...")
 def load_assets() -> dict[str, Any]:
+    # Ensure NLTK Punkt tokenizer data is available on fresh cloud containers.
+    try:
+        ensure_nltk_punkt()
+    except LookupError:
+        nltk.download("punkt_tab", quiet=True)
+
     config = json.loads(CONFIG_PATH.read_text(encoding="utf-8"))
     paths = config["paths"]
     tok_cfg = config["tokens"]
