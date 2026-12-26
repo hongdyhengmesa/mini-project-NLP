@@ -25,43 +25,44 @@ Both models are compared fairly using **held-out test perplexity** on the exact 
 
 ```mermaid
 flowchart TD
-    A["1. Wikipedia MediaWiki API<br/>src/data/collector.py"] --> B["Frozen Raw Snapshot<br/>1,000 unique articles + manifest.json<br/>(page ID, revision URL, SHA-256)"]
-    B --> C["2. Deduplicate & Split by Article<br/>src/data/preprocessing.py<br/>random.Random(42) -> 70 / 10 / 20"]
+    A["1. Wikipedia MediaWiki API (src/data/collector.py)"] --> B["Frozen Snapshot: manifest.json + data/snapshots/corpus-v1.zip (.sha256)"]
+    B --> CHK{"Strict Offline Restore (default)"}
+    CHK --> C["2. Deduplicate & Split by Article (seed=42 -> 70/10/20)"]
 
-    C --> T["Train Split<br/>700 articles (129,956 words)"]
-    C --> V["Validation Split<br/>100 articles (18,966 words)"]
-    C --> E["Test Split<br/>200 articles (37,262 words)"]
+    C --> T["Train Split (700 articles, 129,956 words)"]
+    C --> V["Validation Split (100 articles, 18,966 words)"]
+    C --> E["Test Split (200 articles, 37,262 words)"]
 
     T --> TOK_T["NLTK Punkt + Treebank Tokenize"]
     V --> TOK_V["NLTK Punkt + Treebank Tokenize"]
     E --> TOK_E["NLTK Punkt + Treebank Tokenize"]
 
-    TOK_T --> VOC["Fit Vocabulary (Train ONLY)<br/>min_freq >= 2, cap 10,000<br/>|V| = 7,887 incl. UNK & EOS"]
+    TOK_T --> VOC["Fit Vocabulary (Train ONLY: |V| = 7,887 incl. UNK & EOS)"]
 
-    TOK_T --> MAP_T["Map OOV -> UNK<br/>data/processed/train.json"]
+    TOK_T --> MAP_T["Map Train -> data/processed/train.json"]
     VOC --> MAP_T
-    TOK_V --> MAP_V["Map OOV -> UNK<br/>data/processed/validation.json"]
+    TOK_V --> MAP_V["Map Validation -> data/processed/validation.json"]
     VOC --> MAP_V
-    TOK_E --> MAP_E["Map OOV -> UNK<br/>data/processed/test.json"]
+    TOK_E --> MAP_E["Map Test -> data/processed/test.json"]
     VOC --> MAP_E
 
-    MAP_T --> CNT["3. Shared 1-4 Gram Sparse Counts<br/>src/models/ngram.py<br/>135,322 targets -> data/counts.pkl"]
+    MAP_T --> CNT["3. Shared 1-4 Gram Sparse Counts (135,322 targets -> counts.pkl)"]
 
-    CNT --> LM1["4. LM1: Unsmoothed Backoff<br/>src/models/backoff.py"]
-    CNT --> LM2["5. LM2: Add-k Interpolation<br/>src/models/interpolation.py"]
+    CNT --> LM1["4. LM1: Unsmoothed Backoff (src/models/backoff.py)"]
+    CNT --> LM2["5. LM2: Add-k Interpolation (src/models/interpolation.py)"]
 
-    LM2 --> TUNE["6a. Validation Grid Search (25 runs)<br/>src/evaluation/experiments.py<br/>19,740 val targets -> validation_results.csv"]
+    LM2 --> TUNE["6a. Validation Grid Search (25 runs on 19,740 targets)"]
     MAP_V --> TUNE
-    TUNE --> FREEZE["Freeze Best LM2 in configs/config.json<br/>Run R04: k=0.01, lambda=(0.4,0.3,0.2,0.1)<br/>Val PP = 181.36"]
+    TUNE --> FREEZE["Freeze Best LM2 (Run R04: k=0.01, lambda_D, Val PP 181.36)"]
 
-    LM1 --> EVAL["6b. Final Test Perplexity<br/>src/evaluation/perplexity.py<br/>Identical 38,803 test targets"]
+    LM1 --> EVAL["6b. Final Test Perplexity (Identical 38,803 test targets)"]
     FREEZE --> EVAL
     MAP_E --> EVAL
-    EVAL --> RES["results/test_results.json<br/>LM1 PP = 135.19 | LM2 PP = 168.49"]
+    EVAL --> RES["results/test_results.json (LM1 135.19 vs LM2 168.49)"]
 
-    LM1 --> GEN["7. Shared Seeded Text Generator<br/>src/generation/generator.py"]
+    LM1 --> GEN["7. Shared Seeded Generator (Punkt + Treebank prompt parity)"]
     FREEZE --> GEN
-    GEN --> SAMP["results/generated_samples.txt<br/>5 paired prompts (LM1 vs LM2)"]
+    GEN --> SAMP["results/generated_samples.txt (5 paired prompts)"]
 ```
 
 **Golden Rule of the Entire Pipeline (Zero Data Leakage):**
@@ -82,7 +83,7 @@ flowchart TD
 2. **Deduplication & Checksums:**
    - Computes two SHA-256 hashes per article: `raw_sha256` (exact UTF-8 text) and `normalized_sha256` (Unicode NFC + collapsed whitespace) to guarantee zero duplicate articles.
    - Saves each article to `data/raw/<page_id>.txt` and writes `data/raw/manifest.json` containing page ID, title, permanent revision URL (`?oldid=<revid>`), UTC timestamp, and checksums.
-3. **Reproducibility Cache:** Once `data/raw/manifest.json` exists with 1,000 articles, future runs of `python main.py prepare` reload and verify the local SHA-256 checksums without touching the internet (unless `--force` is passed).
+3. **Strict Offline Reproducibility Cache:** On existing workspaces, `python main.py prepare` verifies all 1,000 `data/raw/*.txt` files against `manifest.json` `raw_sha256` with zero network calls. On fresh clones (where `data/raw/*.txt` are absent), it atomically restores all 1,000 byte-identical files offline from `data/snapshots/corpus-v1.zip` after verifying `data/snapshots/corpus-v1.zip.sha256` and every member's `raw_sha256`. Revision-level MediaWiki API recovery is available only via explicit opt-in (`--allow-network-recovery`).
 
 ---
 

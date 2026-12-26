@@ -54,9 +54,16 @@ class BackoffLM:
         self._normalizer_cache: dict[tuple[str, ...], float] = {}
 
     def _normalize_context(self, context: Sequence[str]) -> tuple[str, ...]:
+        """Normalize context to canonical (order - 1)-token history, left-padded with BOS.
+
+        Ensures identical short, empty, and full-length context semantics across
+        both BackoffLM (LM1) and InterpolatedLM (LM2).
+        """
         max_len = self.order - 1
         ctx = tuple(context)
-        return ctx[-max_len:] if len(ctx) > max_len else ctx
+        if len(ctx) >= max_len:
+            return ctx[-max_len:]
+        return (self.bos_token,) * (max_len - len(ctx)) + ctx
 
     def raw_score(self, word: str, context: Sequence[str]) -> float:
         """Compute unsmoothed backoff score s(word | context) from longest suffix down."""

@@ -106,6 +106,7 @@
   "paths": {
     "raw_dir": "data/raw",
     "manifest_path": "data/raw/manifest.json",
+    "corpus_archive_path": "data/snapshots/corpus-v1.zip",
     "processed_dir": "data/processed",
     "vocabulary_path": "data/vocabulary.json",
     "counts_path": "data/counts.pkl",

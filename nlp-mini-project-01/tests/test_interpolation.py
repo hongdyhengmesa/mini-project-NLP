@@ -2,12 +2,14 @@
 
 from __future__ import annotations
 
+import json
 import math
 from pathlib import Path
 
 import pytest
 
-from src.evaluation.experiments import run_validation_grid
+from src.evaluation.experiments import freeze_best_config, run_validation_grid
+from src.models.backoff import BackoffLM
 from src.models.interpolation import InterpolatedLM
 from src.models.ngram import NGramCounts
 
@@ -100,3 +102,49 @@ def test_validation_grid_runner_logs_csv_and_picks_best(
     assert best["status"] == "ok"
     assert best["val_tokens"] == 22
     assert best["perplexity"] == min(r["perplexity"] for r in res["runs"])
+
+
+def test_lm2_short_empty_full_and_overlong_context_consistency(
+    sam_counts: NGramCounts,
+) -> None:
+    """LM2 and LM1 normalize empty, short, full, and overlong contexts identically."""
+    lm1 = BackoffLM(sam_counts, normalized=True)
+    lm2 = InterpolatedLM(sam_counts, k=0.1, lambdas=(0.1, 0.2, 0.3, 0.4))
+
+    pairs = [
+        ((), ("<s>", "<s>", "<s>")),
+        (("sam",), ("<s>", "<s>", "sam")),
+        (("sam", "i"), ("<s>", "sam", "i")),
+        (("extra", "sam", "i", "do"), ("sam", "i", "do")),
+    ]
+    for short_ctx, canonical_ctx in pairs:
+        assert lm1._normalize_context(short_ctx) == lm2._normalize_context(short_ctx) == canonical_ctx
+        d_short = lm2.distribution(short_ctx)
+        d_canon = lm2.distribution(canonical_ctx)
+        assert math.isclose(sum(d_short.values()), 1.0, abs_tol=1e-9)
+        for w in sam_counts.vocabulary:
+            assert math.isclose(d_short[w], d_canon[w], abs_tol=1e-12)
+            assert math.isclose(
+                lm2.probability(w, short_ctx), lm2.probability(w, canonical_ctx), abs_tol=1e-12
+            )
+
+
+def test_freeze_best_config_persists_winner(tmp_path: Path) -> None:
+    cfg_path = tmp_path / "config.json"
+    cfg_path.write_text(json.dumps({"model": {"lm2": {"frozen": False}}}), encoding="utf-8")
+    best_run = {
+        "run_id": "R04",
+        "k": 0.01,
+        "lambda_id": "D",
+        "lambda_1": 0.4,
+        "lambda_2": 0.3,
+        "lambda_3": 0.2,
+        "lambda_4": 0.1,
+        "perplexity": 181.356468,
+    }
+    freeze_best_config(cfg_path, best_run)
+    saved = json.loads(cfg_path.read_text(encoding="utf-8"))
+    assert saved["model"]["lm2"]["frozen"] is True
+    assert saved["model"]["lm2"]["k"] == 0.01
+    assert saved["model"]["lm2"]["lambdas"] == [0.4, 0.3, 0.2, 0.1]
+    assert saved["model"]["lm2"]["selected_run_id"] == "R04"

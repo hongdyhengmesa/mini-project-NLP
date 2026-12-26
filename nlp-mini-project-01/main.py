@@ -81,8 +81,13 @@ def _load_or_fit_counts(config: dict[str, Any]) -> NGramCounts:
 def cmd_prepare(args: argparse.Namespace) -> None:
     config = load_config(args.config)
     t0 = time.perf_counter()
+    allow_net = bool(getattr(args, "allow_network_recovery", False))
     print(f"[prepare] Collecting/loading {config['corpus']['target_articles']} Wikipedia articles...")
-    articles = collect(config, force=args.force)
+    articles = collect(
+        config,
+        force=args.force,
+        allow_network_recovery=allow_net,
+    )
     print(f"[prepare] Collected {len(articles)} unique eligible articles. Running preprocessing...")
     prepared = prepare(articles, config)
     checksums = export_prepared_bundle(prepared, config)
@@ -370,6 +375,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_prep = sub.add_parser("prepare", help="Collect Wikipedia corpus, split 70/10/20, and preprocess")
     p_prep.add_argument("--force", action="store_true", help="Re-fetch Wikipedia articles ignoring saved manifest")
+    p_prep.add_argument(
+        "--allow-network-recovery",
+        action="store_true",
+        help="Explicit opt-in: allow revision-level MediaWiki API recovery if frozen archive is missing",
+    )
     p_prep.set_defaults(func=cmd_prepare)
 
     p_train = sub.add_parser("train", help="Fit shared 1-4 gram counts on training split")
@@ -399,6 +409,11 @@ def build_parser() -> argparse.ArgumentParser:
 
     p_all = sub.add_parser("all", help="Run complete end-to-end pipeline")
     p_all.add_argument("--force", action="store_true", help="Re-fetch Wikipedia articles ignoring saved manifest")
+    p_all.add_argument(
+        "--allow-network-recovery",
+        action="store_true",
+        help="Explicit opt-in: allow revision-level MediaWiki API recovery if frozen archive is missing",
+    )
     p_all.set_defaults(func=cmd_all)
 
     return parser

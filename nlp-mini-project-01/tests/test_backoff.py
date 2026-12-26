@@ -78,3 +78,30 @@ def test_lm1_sparse_normalizer_matches_brute_force(sam_counts: NGramCounts) -> N
         assert math.isclose(sum(dist.values()), 1.0, abs_tol=1e-9)
         for w in sam_counts.vocabulary:
             assert math.isclose(dist[w], lm1.probability(w, ctx), abs_tol=1e-12)
+
+
+def test_lm1_short_empty_full_and_overlong_context_consistency(
+    ab_counts: NGramCounts, sam_counts: NGramCounts
+) -> None:
+    """Short contexts left-pad with BOS consistently with full 3-token contexts."""
+    lm1_ab = BackoffLM(ab_counts, normalized=True)
+    # 1-token context ("a",) == ("<s>", "<s>", "a")
+    assert lm1_ab.distribution(("a",)) == lm1_ab.distribution(("<s>", "<s>", "a"))
+    assert math.isclose(lm1_ab.probability("b", ("a",)), 3 / 5, abs_tol=1e-9)
+
+    lm1 = BackoffLM(sam_counts, normalized=True)
+    pairs = [
+        ((), ("<s>", "<s>", "<s>")),
+        (("sam",), ("<s>", "<s>", "sam")),
+        (("sam", "i"), ("<s>", "sam", "i")),
+        (("extra", "sam", "i", "do"), ("sam", "i", "do")),
+    ]
+    for short_ctx, canonical_ctx in pairs:
+        d_short = lm1.distribution(short_ctx)
+        d_canon = lm1.distribution(canonical_ctx)
+        assert math.isclose(sum(d_short.values()), 1.0, abs_tol=1e-9)
+        for w in sam_counts.vocabulary:
+            assert math.isclose(d_short[w], d_canon[w], abs_tol=1e-12)
+            assert math.isclose(
+                lm1.probability(w, short_ctx), lm1.probability(w, canonical_ctx), abs_tol=1e-12
+            )

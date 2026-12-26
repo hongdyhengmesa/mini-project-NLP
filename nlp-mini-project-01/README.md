@@ -32,6 +32,8 @@ Reproducible Python implementation comparing two statistical 4-gram language mod
 configs/config.json                  # Pipeline settings & frozen LM2 hyperparameters
 data/
   raw/manifest.json                  # Snapshot provenance, revision URLs & SHA-256 checksums
+  snapshots/corpus-v1.zip            # Frozen 1,000-article raw corpus archive (0.61 MB, CC BY-SA 4.0)
+  snapshots/corpus-v1.zip.sha256     # SHA-256 checksum for strict offline verification
   processed/{train,validation,test}.json
   vocabulary.json                    # Training-only prediction vocabulary (7,887 tokens)
 src/
@@ -77,8 +79,9 @@ python -m pytest -v
 ### CLI Commands
 
 ```bash
-# 1. Collect/reload Wikipedia snapshot, split 70/10/20, fit train vocab, export bundles
+# 1. Strictly verify existing raw files or restore byte-identically offline from data/snapshots/corpus-v1.zip
 python main.py prepare
+#    (Optional fallback if frozen archive is absent: python main.py prepare --allow-network-recovery)
 
 # 2. Fit shared sparse 1-4 gram counts on training split & run smoke check
 python main.py train

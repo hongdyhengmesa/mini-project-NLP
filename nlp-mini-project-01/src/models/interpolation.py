@@ -58,22 +58,20 @@ class InterpolatedLM:
         self._k_vocab: float = self.k * self.vocab_size
 
     def _normalize_context(self, context: Sequence[str]) -> tuple[str, ...]:
+        """Normalize context to canonical (order - 1)-token history, left-padded with BOS.
+
+        Matches BackoffLM._normalize_context so empty, short, and full contexts
+        map to identical 4-gram histories across both models.
+        """
         max_len = self.order - 1
         ctx = tuple(context)
-        return ctx[-max_len:] if len(ctx) > max_len else ctx
+        if len(ctx) >= max_len:
+            return ctx[-max_len:]
+        return (self.bos_token,) * (max_len - len(ctx)) + ctx
 
     def _order_suffixes(self, context: Sequence[str]) -> list[tuple[str, ...]]:
-        """Return suffix tuples [h_1, h_2, ..., h_order] for orders 1..order.
-
-        If ``context`` has fewer than ``order - 1`` tokens, left-pad with BOS
-        for higher-order suffixes so every order j uses a suffix of length j - 1.
-        """
-        ctx = self._normalize_context(context)
-        max_len = self.order - 1
-        if len(ctx) < max_len:
-            padded = (self.bos_token,) * (max_len - len(ctx)) + ctx
-        else:
-            padded = ctx
+        """Return suffix tuples [h_1, h_2, ..., h_order] for orders 1..order."""
+        padded = self._normalize_context(context)
         # j=1 -> (), j=2 -> padded[-1:], j=3 -> padded[-2:], j=4 -> padded[-3:]
         suffixes: list[tuple[str, ...]] = [()]
         for suffix_len in range(1, self.order):

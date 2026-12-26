@@ -140,6 +140,25 @@ def test_tokenize_prompt_maps_oov_to_unk() -> None:
     assert tokenize_prompt("", vocab) == []
 
 
+def test_tokenize_prompt_multi_sentence_matches_training_tokenization() -> None:
+    text = "Hello world. The cat isn't here! <s> stays escaped."
+    train_flat = [tok for sent in tokenize_text(text) for tok in sent]
+    vocab = sorted(set(train_flat)) + [DEFAULT_UNK, DEFAULT_EOS]
+
+    prompt_tokens = tokenize_prompt(text, vocab)
+    assert prompt_tokens == train_flat
+
+    # Regression check from technical audit: mid-prompt period must split off "world."
+    simple_vocab = ["hello", "world", ".", "the", "cat", DEFAULT_UNK, DEFAULT_EOS]
+    assert tokenize_prompt("Hello world. The cat", simple_vocab) == [
+        "hello",
+        "world",
+        ".",
+        "the",
+        "cat",
+    ]
+
+
 def test_empty_corpus_raises() -> None:
     with pytest.raises(ValueError):
         split_articles([])

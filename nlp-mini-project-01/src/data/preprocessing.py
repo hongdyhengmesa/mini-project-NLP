@@ -119,25 +119,27 @@ def tokenize_prompt(
     eos_token: str = DEFAULT_EOS,
     unk_token: str = DEFAULT_UNK,
 ) -> list[str]:
-    """Tokenize and map a generation prompt using the frozen training vocabulary."""
+    """Tokenize and map a generation prompt using the frozen training vocabulary.
+
+    Applies the exact same NLTK Punkt sentence segmentation and
+    TreebankWordTokenizer pipeline as ``tokenize_text`` so multi-sentence
+    prompts split punctuation consistently with training sentences.
+    """
     if not prompt or not prompt.strip():
         return []
     vocab_set = set(vocabulary)
     lexical_vocab = vocab_set - {bos_token, eos_token}
-    cleaned = clean_text(prompt)
-    raw_tokens = _TREEBANK.tokenize(cleaned)
-    mapped: list[str] = []
-    for tok in raw_tokens:
-        if not tok.strip():
-            continue
-        escaped = escape_reserved_token(
-            tok.lower(),
-            bos_token=bos_token,
-            eos_token=eos_token,
-            unk_token=unk_token,
-        )
-        mapped.append(escaped if escaped in lexical_vocab else unk_token)
-    return mapped
+    sentences = tokenize_text(
+        prompt,
+        bos_token=bos_token,
+        eos_token=eos_token,
+        unk_token=unk_token,
+    )
+    return [
+        tok if tok in lexical_vocab else unk_token
+        for sent in sentences
+        for tok in sent
+    ]
 
 
 def split_articles(
@@ -490,10 +492,9 @@ def export_prepared_bundle(
             "tokens": config.get("tokens", {}),
         }
         manifest["artifact_sha256"] = checksums
-        manifest_path.write_text(
-            json.dumps(manifest, indent=2, ensure_ascii=False),
-            encoding="utf-8",
-        )
+        rendered_manifest = json.dumps(manifest, indent=2, ensure_ascii=False)
+        if manifest_path.read_text(encoding="utf-8") != rendered_manifest:
+            manifest_path.write_text(rendered_manifest, encoding="utf-8")
 
     return checksums
 
