@@ -13,7 +13,9 @@ import sys
 from pathlib import Path
 from typing import Any
 
+import altair as alt
 import nltk
+import pandas as pd
 import streamlit as st
 
 PROJECT_ROOT = Path(__file__).resolve().parent
@@ -143,6 +145,15 @@ st.sidebar.markdown(
     f"- Val PP = `{config['model']['lm2'].get('validation_perplexity'):.2f}`"
 )
 st.sidebar.divider()
+report_pdf_path = PROJECT_ROOT / "docs" / "report" / "final-report.pdf"
+if report_pdf_path.exists():
+    st.sidebar.download_button(
+        label="Download 2-Page Report (PDF)",
+        data=report_pdf_path.read_bytes(),
+        file_name="I5GIC-NLP-MiniProject-01-Report.pdf",
+        mime="application/pdf",
+        width="stretch",
+    )
 st.sidebar.caption("I5GIC NLP Mini Project 1 · Statistical 4-gram LM Demo")
 
 # --- Main Header ---
@@ -345,12 +356,34 @@ with tab_inspect:
         with t1_col:
             st.markdown(f"#### Top-{top_k} Next Tokens — LM1")
             rows1 = [{"Token": w, "Probability": round(p, 6)} for w, p in top1]
-            st.bar_chart(rows1, x="Token", y="Probability")
+            df1 = pd.DataFrame(rows1)
+            chart1 = (
+                alt.Chart(df1)
+                .mark_bar(color="#3b82f6")
+                .encode(
+                    x=alt.X("Token:N", sort="-y", title="Token"),
+                    y=alt.Y("Probability:Q", title="Probability"),
+                    tooltip=["Token", "Probability"],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(chart1, width="stretch")
             st.dataframe(rows1, width="stretch", hide_index=True)
         with t2_col:
             st.markdown(f"#### Top-{top_k} Next Tokens — LM2")
             rows2 = [{"Token": w, "Probability": round(p, 6)} for w, p in top2]
-            st.bar_chart(rows2, x="Token", y="Probability")
+            df2 = pd.DataFrame(rows2)
+            chart2 = (
+                alt.Chart(df2)
+                .mark_bar(color="#22c55e")
+                .encode(
+                    x=alt.X("Token:N", sort="-y", title="Token"),
+                    y=alt.Y("Probability:Q", title="Probability"),
+                    tooltip=["Token", "Probability"],
+                )
+                .properties(height=280)
+            )
+            st.altair_chart(chart2, width="stretch")
             st.dataframe(rows2, width="stretch", hide_index=True)
 
 # ==============================================================================
