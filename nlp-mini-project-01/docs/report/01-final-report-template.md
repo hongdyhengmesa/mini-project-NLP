@@ -1,7 +1,9 @@
 # Statistical Text Generation Using 4-gram Language Models
 
 **I5GIC — NLP Mini Project 1**  
-**Author:** HONG Dyhengmesa | **Date:** 25 December 2026 | **Corpus Version:** `enwiki-api-1000-v1`
+**Authors:** HENG Nguonhour, CHANTHA Mengkorng, BUN Sengleang, HONG Dyhengmesa, HAK Sengkea  
+**Date:** 26 December 2026 | **Corpus Version:** `enwiki-api-1000-v1`  
+**Repository:** https://github.com/hongdyhengmesa/mini-project-NLP | **Live Demo:** https://mini-project-nlp-euw6q687cbyve7vtkfdjpz.streamlit.app
 
 ---
 
