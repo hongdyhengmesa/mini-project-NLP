@@ -1,10 +1,12 @@
 # Statistical Text Generation Using 4-gram Language Models
 
-**I5GIC — NLP Mini Project 1**  
+**I5GIC — NLP Mini Project 1** | **Live Demo:** https://mini-project-nlp-euw6q687cbyve7vtkfdjpz.streamlit.app  
 Reproducible Python implementation comparing two statistical 4-gram language models trained on English Wikipedia prose:
 
 - **LM1 (`BackoffLM`)**: Unsmoothed 4-gram recursive backoff (default: provisional normalized backoff; optional raw-score flag supported).
 - **LM2 (`InterpolatedLM`)**: Add-$k$ smoothed 4-order linear interpolation (unigram through 4-gram), with $k$ and $(\lambda_1, \lambda_2, \lambda_3, \lambda_4)$ tuned strictly on the validation split.
+
+**Quick Links:** [Final Report (2-Page PDF)](docs/report/final-report.pdf) · [Workflow Explained](docs/project-workflow-explained.md) · [Testing Guide](docs/testing-guide.md) · [Deployment Plan](docs/plan-in-detail/10-deployment-plan.md) · [Demo Notebook](notebooks/demonstration.ipynb)
 
 ---
 
@@ -43,9 +45,12 @@ results/
   validation_results.csv             # All 25 validation grid runs
   test_results.json                  # Paired final test perplexity metrics
   generated_samples.txt              # Paired LM1 vs LM2 samples across 5 prompts
-notebooks/demonstration.ipynb        # Interactive walkthrough of models and results
-docs/report/01-final-report-template.md  # Completed 1–2 page academic report
-app.py                               # Optional local Streamlit web UI (P10)
+notebooks/demonstration.ipynb        # Executed interactive walkthrough notebook
+docs/report/final-report.pdf         # Submission-ready 2-page academic report PDF
+docs/report/01-final-report-template.md  # Markdown source of the academic report
+docs/project-workflow-explained.md   # End-to-end architecture & math walkthrough
+docs/testing-guide.md                # Step-by-step testing & live defense playbook
+app.py                               # Streamlit web UI (local & Streamlit Cloud)
 main.py                              # CLI orchestrator
 requirements.txt                     # Pinned Python dependencies
 ```
@@ -93,12 +98,14 @@ python main.py generate --save-samples
 python main.py all
 ```
 
-### Launch Local Streamlit Web UI (Optional P10)
+### Launch Streamlit Web UI (Local or Cloud)
 
+- **Live Public App:** https://mini-project-nlp-euw6q687cbyve7vtkfdjpz.streamlit.app
+- **Run Locally:**
 ```bash
 streamlit run app.py
 ```
-Opens a local browser interface (`http://localhost:8501`) with interactive text generation (LM1, LM2, or side-by-side), a live custom-sentence perplexity tester, validation tuning charts, and corpus statistics.
+Opens a 5-tab interface (`http://localhost:8501`) with interactive text generation (LM1, LM2, or side-by-side), a live custom-sentence perplexity tester, a Top-$K$ next-word probability inspector, validation tuning charts, and corpus statistics.
 
 ---
 

@@ -25,6 +25,7 @@ from src.data.preprocessing import (
     load_sentences_from_split,
     load_vocabulary,
     map_sentences,
+    tokenize_prompt,
     tokenize_text,
 )
 from src.evaluation.perplexity import evaluate_perplexity
@@ -142,7 +143,7 @@ st.sidebar.markdown(
     f"- Val PP = `{config['model']['lm2'].get('validation_perplexity'):.2f}`"
 )
 st.sidebar.divider()
-st.sidebar.caption("I5GIC NLP Mini Project 1 · Local Demo UI (No external server)")
+st.sidebar.caption("I5GIC NLP Mini Project 1 · Statistical 4-gram LM Demo")
 
 # --- Main Header ---
 st.title("Statistical Text Generation Using 4-gram Language Models")
@@ -151,10 +152,11 @@ st.caption(
     "trained on 1,000 English Wikipedia articles."
 )
 
-tab_gen, tab_eval, tab_results, tab_corpus = st.tabs(
+tab_gen, tab_eval, tab_inspect, tab_results, tab_corpus = st.tabs(
     [
         "Text Generation",
         "Live Perplexity Tester",
+        "Next-Word Inspector",
         "Validation & Test Results",
         "Corpus & N-gram Stats",
     ]
@@ -169,15 +171,15 @@ with tab_gen:
     preset_col1, preset_col2, preset_col3, preset_col4, preset_col5 = st.columns(5)
     if "prompt_input" not in st.session_state:
         st.session_state["prompt_input"] = "The United States"
-    if preset_col1.button("The United States", width="stretch"):
+    if preset_col1.button("United States", width="stretch"):
         st.session_state["prompt_input"] = "The United States"
-    if preset_col2.button("The history of", width="stretch"):
+    if preset_col2.button("History of", width="stretch"):
         st.session_state["prompt_input"] = "The history of"
-    if preset_col3.button("In science ,", width="stretch"):
+    if preset_col3.button("In science", width="stretch"):
         st.session_state["prompt_input"] = "In science ,"
-    if preset_col4.button("Cambodia is (OOV)", width="stretch"):
+    if preset_col4.button("Cambodia (OOV)", width="stretch"):
         st.session_state["prompt_input"] = "Cambodia is"
-    if preset_col5.button("Empty Prompt", width="stretch"):
+    if preset_col5.button("Empty", width="stretch"):
         st.session_state["prompt_input"] = ""
 
     c1, c2, c3 = st.columns([3, 1, 1])
@@ -289,7 +291,70 @@ with tab_eval:
                 )
 
 # ==============================================================================
-# TAB 3: VALIDATION & TEST RESULTS
+# TAB 3: NEXT-WORD PROBABILITY INSPECTOR
+# ==============================================================================
+with tab_inspect:
+    st.subheader("Top-K Next-Word Probability Inspector (LM1 vs. LM2)")
+    st.write(
+        "Inspect the exact next-token probability distribution over the 7,887-word vocabulary "
+        "for any 1–3 word context, and verify probability normalization (`sum = 1.0`) live."
+    )
+
+    ic1, ic2 = st.columns([3, 1])
+    ctx_input = ic1.text_input(
+        "Context words (uses last 3 mapped tokens; leave empty for start-of-sentence)",
+        value="the united states",
+        key="inspect_ctx",
+    )
+    top_k = int(ic2.number_input("Top K", min_value=5, max_value=25, value=10, step=1))
+
+    if st.button("Inspect Probabilities", type="primary"):
+        mapped_ctx = tokenize_prompt(
+            ctx_input,
+            vocabulary=counts.vocabulary,
+            bos_token=tok_cfg["bos"],
+            eos_token=tok_cfg["eos"],
+            unk_token=tok_cfg["unk"],
+        )
+        pad_len = counts.order - 1
+        if len(mapped_ctx) >= pad_len:
+            ctx_tuple = tuple(mapped_ctx[-pad_len:])
+        else:
+            ctx_tuple = (tok_cfg["bos"],) * (pad_len - len(mapped_ctx)) + tuple(mapped_ctx)
+
+        dist1 = active_lm1.distribution(ctx_tuple)
+        dist2 = lm2.distribution(ctx_tuple)
+        sum1 = sum(dist1.values())
+        sum2 = sum(dist2.values())
+
+        st.markdown(f"**3-token model context:** `{ctx_tuple}`")
+        s1, s2 = st.columns(2)
+        s1.metric(f"Sum of LM1 distribution ({active_lm1.convention})", f"{sum1:.9f}")
+        s2.metric(f"Sum of LM2 distribution (k={lm2.k})", f"{sum2:.9f}")
+
+        if not active_lm1.normalized and abs(sum1 - 1.0) > 1e-6:
+            st.warning(
+                f"Notice: raw LM1 backoff scores sum to {sum1:.4f} (≠ 1.0), demonstrating why "
+                "provisional normalization is needed for standard probability & perplexity."
+            )
+
+        top1 = sorted(dist1.items(), key=lambda kv: (-kv[1], kv[0]))[:top_k]
+        top2 = sorted(dist2.items(), key=lambda kv: (-kv[1], kv[0]))[:top_k]
+
+        t1_col, t2_col = st.columns(2)
+        with t1_col:
+            st.markdown(f"#### Top-{top_k} Next Tokens — LM1")
+            rows1 = [{"Token": w, "Probability": round(p, 6)} for w, p in top1]
+            st.bar_chart(rows1, x="Token", y="Probability")
+            st.dataframe(rows1, width="stretch", hide_index=True)
+        with t2_col:
+            st.markdown(f"#### Top-{top_k} Next Tokens — LM2")
+            rows2 = [{"Token": w, "Probability": round(p, 6)} for w, p in top2]
+            st.bar_chart(rows2, x="Token", y="Probability")
+            st.dataframe(rows2, width="stretch", hide_index=True)
+
+# ==============================================================================
+# TAB 4: VALIDATION & TEST RESULTS
 # ==============================================================================
 with tab_results:
     st.subheader("Final Held-Out Test Evaluation")
